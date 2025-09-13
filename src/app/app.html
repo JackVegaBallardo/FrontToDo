@@ -1,6 +1,17 @@
-<!-- src/app/app.html -->
-<div style="border:1px solid red;width:100%;padding:15px;box-sizing:border-box;display:flex;justify-content:flex-end;align-items:center;">
-  <button style="margin-left:10px;padding:8px 16px;" (click)="onLogin()">Login</button>
-  <button style="margin-left:10px;padding:8px 16px;" (click)="onRegister()">Registrar</button>
-  <button style="margin-left:10px;padding:8px 16px;" (click)="onLogout()">Logout</button>
+<div style="border:1px solid red;width:100%;padding:15px;box-sizing:border-box;display:flex;justify-content:flex-end;align-items:center;gap:10px">
+  <button (click)="onLogin()">Login</button>
+  <button (click)="onRegister()">Registrar</button>
+  <button (click)="onLogout()">Logout</button>
+  <button (click)="callHello()" [disabled]="!isAuth() || loading">Probar /secure/hello</button>
+</div>
+
+<div style="padding:12px">
+  <div *ngIf="isAuth()">Hola, {{ username() }}</div>
+  <div *ngIf="!isAuth()">No autenticado</div>
+
+  <div *ngIf="loading">Llamando...</div>
+  <pre *ngIf="result">Resultado:
+{{ result }}</pre>
+  <pre *ngIf="error" style="color:#c00">Error:
+{{ error }}</pre>
 </div>

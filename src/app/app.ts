@@ -1,12 +1,21 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { AuthService } from './auth.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.scss'
+  templateUrl: './app.html'
 })
-export class App {
-  protected readonly title = signal('mi-app');
+export class AppComponent implements OnInit {
+  constructor(private auth: AuthService) {}
+
+  ngOnInit(): void {
+    // Inicializa Keycloak al arrancar la app
+    this.auth.init()
+      .then(() => console.log('Keycloak listo'))
+      .catch(err => console.error('Error inicializando Keycloak', err));
+  }
+
+  onLogin()    { this.auth.login(); }
+  onRegister() { this.auth.register(); }
+  onLogout()   { this.auth.logout(); }
 }

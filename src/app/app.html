@@ -8,7 +8,6 @@
 <div style="padding:12px">
   <div *ngIf="isAuth()">Hola, {{ username() }}</div>
   <div *ngIf="!isAuth()">No autenticado</div>
-
   <div *ngIf="loading">Llamando...</div>
   <pre *ngIf="result">Resultado:
 {{ result }}</pre>

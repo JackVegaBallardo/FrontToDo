@@ -10,4 +10,7 @@ export class ApiService {
  hello(): import('rxjs').Observable<string> {
   return this.http.get(`${this.base}/secure/hello`, { responseType: 'text' });
  }
+ registerUser() {
+    return this.http.get(`${this.base}/me`);
+  }
 }

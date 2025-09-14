@@ -14,3 +14,4 @@
   <pre *ngIf="error" style="color:#c00">Error:
 {{ error }}</pre>
 </div>
+<app-task-form (save)="onSave($event)" (cancel)="onCancel()"></app-task-form>

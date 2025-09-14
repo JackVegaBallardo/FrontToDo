@@ -3,11 +3,15 @@ import { Component, OnInit } from '@angular/core';
 import { AuthService } from './auth.service';
 import { ApiService } from './api.service';
 import { CommonModule } from '@angular/common';
+//import { TaskFormComponent } from './task-form/task-form'
+import { TaskFormComponent } from './task-form/task-form.component';
+
+
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,TaskFormComponent],
   templateUrl: './app.html'
 })
 export class AppComponent implements OnInit {
@@ -62,4 +66,9 @@ export class AppComponent implements OnInit {
       }
     });
   }
+  onSave(task: {title: string; status: string; dueAt: string}) {
+      console.log('Payload listo para enviar al backend:', task);
+  }
+  onCancel() { console.log('Cancelado'); }
+
 }

@@ -1,0 +1,23 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="card">
+  <label>
+    <span>Título</span>
+    <input type="text" formControlName="title" placeholder="Escribe el título" />
+  </label>
+
+  <label>
+    <span>Status</span>
+    <select formControlName="status">
+      <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+    </select>
+  </label>
+
+  <label>
+    <span>Fecha de vencimiento</span>
+    <input type="datetime-local" formControlName="dueAt" />
+  </label>
+
+  <div class="actions">
+    <button type="submit">Guardar</button>
+    <button type="button" (click)="onCancel()">Cancelar</button>
+  </div>
+</form>

@@ -5,21 +5,31 @@ import { ApiService } from './api.service';
 import { CommonModule } from '@angular/common';
 //import { TaskFormComponent } from './task-form/task-form'
 import { TaskFormComponent } from './task-form/task-form.component';
+import { TaskListComponent } from './task-list/task-list.component';
 
 
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule,TaskFormComponent],
+  imports: [CommonModule,TaskFormComponent,TaskListComponent],
   templateUrl: './app.html'
 })
 export class AppComponent implements OnInit {
   loading = false;
   result: string | null = null;
   error: string | null = null;
+  showForm = false;
+  view: 'list' | 'create' | 'stats' = 'list'; 
 
-  // 👉 ADD: evita registrar varias veces por la misma sesión
+  tasks = [
+  { title: 'Comprar frutas',    status: 'pending',     dueAt: new Date(Date.now()+ 2*60*60*1000).toISOString() },
+  { title: 'Enviar informe',    status: 'in-progress', dueAt: new Date(Date.now()+24*60*60*1000).toISOString() },
+  { title: 'Pagar servicios',   status: 'done',        dueAt: new Date(Date.now()-12*60*60*1000).toISOString() },
+  { title: 'Llamar al cliente', status: 'pending',     dueAt: new Date(Date.now()+48*60*60*1000).toISOString() }
+  ];
+
+ 
   private registeredOnce = false;
 
   constructor(private auth: AuthService, private api: ApiService) {}
@@ -27,8 +37,6 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     this.auth.init()
       .then(() => {
-        // 👉 ADD: si ya quedaste autenticado tras el init (vuelta de Keycloak),
-        // llama una sola vez a /me para registrar (JIT)
         if (this.isAuth()) this.ensureRegisteredOnce();
       })
       .catch(err => console.error('KC init error', err));
@@ -37,7 +45,7 @@ export class AppComponent implements OnInit {
   onLogin()    { this.auth.login(); }
   onRegister() { this.auth.register(); }
   onLogout()   { 
-    this.registeredOnce = false; // 👉 ADD: resetea el flag al cerrar sesión
+    this.registeredOnce = false; 
     this.auth.logout(); 
   }
 
@@ -53,14 +61,13 @@ export class AppComponent implements OnInit {
     });
   }
 
-  // 👉 ADD: función privada que dispara /me exactamente una vez por sesión
+  
   private ensureRegisteredOnce() {
     if (this.registeredOnce) return;
     this.registeredOnce = true;
     this.api.registerUser().subscribe({
-      next: () => {}, // no hacemos nada con la respuesta
+      next: () => {}, 
       error: (e) => {
-        // si falla, permite reintentar en el próximo render/acción
         this.registeredOnce = false;
         this.error = e?.message ?? JSON.stringify(e);
       }
@@ -68,7 +75,10 @@ export class AppComponent implements OnInit {
   }
   onSave(task: {title: string; status: string; dueAt: string}) {
       console.log('Payload listo para enviar al backend:', task);
+       this.showForm = false;
   }
-  onCancel() { console.log('Cancelado'); }
-
+  onCancel() { 
+    this.showForm = false;
+    console.log('Cancelado'); 
+  }
 }

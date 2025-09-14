@@ -14,4 +14,34 @@
   <pre *ngIf="error" style="color:#c00">Error:
 {{ error }}</pre>
 </div>
-<app-task-form (save)="onSave($event)" (cancel)="onCancel()"></app-task-form>
+<!-- Sidebar + contenido (solo si está autenticado) -->
+<div *ngIf="isAuth()" style="display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start;margin:12px 0;">
+  <!-- Sidebar -->
+  <aside style="border:1px solid #e5e5e5;padding:12px;">
+    <button (click)="view='create'" style="width:100%;margin-bottom:8px">Crear tarea</button>
+    <button (click)="view='list'"   style="width:100%;margin-bottom:8px">Mis tareas</button>
+    <button (click)="view='stats'"  style="width:100%;">Estadísticas</button>
+  </aside>
+
+  <!-- Contenido -->
+  <section>
+    <!-- Crear -->
+    <app-task-form
+      *ngIf="view==='create'"
+      (save)="onSave($event)"
+      (cancel)="onCancel()">
+    </app-task-form>
+
+    <!-- Lista -->
+    <app-task-list
+      *ngIf="view==='list'"
+      [tasks]="tasks">
+    </app-task-list>
+
+    <!-- Extra (placeholder simple) -->
+    <div *ngIf="view==='stats'" style="max-width:720px;margin:24px auto;padding:16px;border:1px solid #eee">
+      <h3 style="margin-top:0">Estadísticas</h3>
+      <p>Próximamente…</p>
+    </div>
+  </section>
+</div>

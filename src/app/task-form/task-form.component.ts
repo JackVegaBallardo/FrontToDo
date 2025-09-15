@@ -2,7 +2,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
-type Status = 'pending' | 'in-progress' | 'done';
+type Status = 'PENDING' | 'IN_PROGRESS' | 'DONE'|'ARCHIVED';
 
 @Component({
   selector: 'app-task-form',
@@ -15,7 +15,7 @@ export class TaskFormComponent {
   @Output() save = new EventEmitter<{title: string; status: Status; dueAt: string}>();
   @Output() cancel = new EventEmitter<void>();
 
-  readonly statuses: Status[] = ['pending','in-progress','done'];
+  readonly statuses: Status[] = ['PENDING','IN_PROGRESS','DONE','ARCHIVED'];
   
   form!: FormGroup;
  
@@ -25,10 +25,11 @@ export class TaskFormComponent {
     const random = this.statuses[Math.floor(Math.random() * this.statuses.length)];
     //this.form.patchValue({ status: random });
     this.form = this.fb.group({
-    title: ['', [Validators.required, Validators.minLength(3)]],
-    status: ['pending' as Status, Validators.required],
-    // datetime-local necesita string con formato "YYYY-MM-DDTHH:MM"
-    dueAt: [this.defaultDueAt(), Validators.required]
+  title: ['', Validators.required],
+  priority: [null, Validators.required], 
+  status: [null, Validators.required],
+  dueAt: [null, Validators.required],
+  description: ['']
   });
   }
 

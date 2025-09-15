@@ -11,6 +11,15 @@ export interface TaskDto {
   updatedAt: string;
   createdBy: number;
  }
+ export type TaskStatus = 'PENDING' | 'IN_PROGRESS' | 'DONE' |'ARCHIVED';
+export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH'|'CRITICAL';
+
+ export interface TaskSaveRequestDto {
+  title: string;
+  taskStatus: TaskStatus;
+  taskPriority: TaskPriority;
+  dueDate: string;      // "YYYY-MM-DDTHH:mm[:ss]"
+}
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private base = 'http://localhost:8096';
@@ -26,5 +35,8 @@ export class ApiService {
   }
   getTasks() {
   return this.http.get<TaskDto[]>(`${this.base}/api/tasks/user`);
+  }
+  createTask(dto: TaskSaveRequestDto) {
+  return this.http.post<TaskDto>(`${this.base}/api/tasks`, dto);
   }
 }

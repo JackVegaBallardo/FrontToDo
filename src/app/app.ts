@@ -9,7 +9,6 @@ import { TaskListComponent } from './task-list/task-list.component';
 
 type TaskVM = { title: string; status: 'pending'|'in-progress'|'done'; dueAt: string };
 
-
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -23,7 +22,8 @@ export class AppComponent implements OnInit {
   showForm = false;
   view: 'list' | 'create' | 'stats' = 'list'; 
   tasks: TaskVM[] = [];
-
+  
+  
 
   /*tasks = [
   { title: 'Comprar frutas',    status: 'pending',     dueAt: new Date(Date.now()+ 2*60*60*1000).toISOString() },
@@ -76,10 +76,10 @@ export class AppComponent implements OnInit {
       }
     });
   }
-  onSave(task: {title: string; status: string; dueAt: string}) {
+  /*onSave(task: {title: string; status: string; dueAt: string}) {
       console.log('Payload listo para enviar al backend:', task);
        this.showForm = false;
-  }
+  }*/
   onCancel() { 
     this.showForm = false;
     console.log('Cancelado'); 
@@ -98,4 +98,36 @@ export class AppComponent implements OnInit {
     dueAt: dto.dueDate || dto.createdAt
   };
    }
+
+   onSave(f: {
+  title: string;
+  status: 'PENDING'|'IN_PROGRESS'|'DONE'|'ARCHIVED';
+  priority: 'LOW'|'MEDIUM'|'HIGH'|'CRITICAL';
+  dueAt: string;
+}) {
+  const toLocalDateTime = (s: string) => {
+    if (!s) return s;
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)) return `${s}:00`;
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(s)) return s.replace(' ', 'T') + ':00';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return `${s}T00:00:00`;
+    return s;
+  };
+
+  const dto = {
+    title: f.title.trim(),
+    taskStatus: f.status,     // EXACTO, MAYÚSCULAS
+    taskPriority: f.priority, // EXACTO, MAYÚSCULAS
+    dueDate: toLocalDateTime(f.dueAt)
+  };
+
+  console.log('DTO que envío:', dto);
+
+  this.api.createTask(dto).subscribe({
+    next: (created) => {
+      this.tasks = [this.toVM(created), ...this.tasks];
+      this.view = 'list';
+    },
+    error: (e) => console.error(e)
+  });
+}
 }

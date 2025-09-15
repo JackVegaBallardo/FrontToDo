@@ -1,12 +1,13 @@
 // app.component.ts
 import { Component, OnInit } from '@angular/core';
 import { AuthService } from './auth.service';
-import { ApiService } from './api.service';
+import { ApiService, TaskDto } from './api.service';
 import { CommonModule } from '@angular/common';
 //import { TaskFormComponent } from './task-form/task-form'
 import { TaskFormComponent } from './task-form/task-form.component';
 import { TaskListComponent } from './task-list/task-list.component';
 
+type TaskVM = { title: string; status: 'pending'|'in-progress'|'done'; dueAt: string };
 
 
 @Component({
@@ -21,13 +22,15 @@ export class AppComponent implements OnInit {
   error: string | null = null;
   showForm = false;
   view: 'list' | 'create' | 'stats' = 'list'; 
+  tasks: TaskVM[] = [];
 
-  tasks = [
+
+  /*tasks = [
   { title: 'Comprar frutas',    status: 'pending',     dueAt: new Date(Date.now()+ 2*60*60*1000).toISOString() },
   { title: 'Enviar informe',    status: 'in-progress', dueAt: new Date(Date.now()+24*60*60*1000).toISOString() },
   { title: 'Pagar servicios',   status: 'done',        dueAt: new Date(Date.now()-12*60*60*1000).toISOString() },
   { title: 'Llamar al cliente', status: 'pending',     dueAt: new Date(Date.now()+48*60*60*1000).toISOString() }
-  ];
+  ];*/
 
  
   private registeredOnce = false;
@@ -81,4 +84,18 @@ export class AppComponent implements OnInit {
     this.showForm = false;
     console.log('Cancelado'); 
   }
+  loadTasks() {
+  this.api.getTasks().subscribe({
+    next: (list) => this.tasks = list.map(d => this.toVM(d)),
+    error: (e) => console.error(e)
+  });
+  } 
+  private toVM(dto: TaskDto): TaskVM {
+  const status = dto.taskStatus.toLowerCase().replace('_','-') as TaskVM['status'];
+  return {
+    title: dto.title,
+    status,
+    dueAt: dto.dueDate || dto.createdAt
+  };
+   }
 }

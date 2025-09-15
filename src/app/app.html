@@ -19,7 +19,7 @@
   <!-- Sidebar -->
   <aside style="border:1px solid #e5e5e5;padding:12px;">
     <button (click)="view='create'" style="width:100%;margin-bottom:8px">Crear tarea</button>
-    <button (click)="view='list'"   style="width:100%;margin-bottom:8px">Mis tareas</button>
+    <button (click)="view='list'; loadTasks()"  style="width:100%;margin-bottom:8px">Mis tareas</button>
     <button (click)="view='stats'"  style="width:100%;">Estadísticas</button>
   </aside>
 
